@@ -42,11 +42,7 @@ def main():
 
     model_input = frame if model_name == "svm" else frame["Review"]
     predictions = model.predict(model_input)
-    scores = (
-        model.predict_proba(model_input)
-        if hasattr(model, "predict_proba")
-        else None
-    )
+    scores = model.predict_proba(model_input) if hasattr(model, "predict_proba") else None
 
     results = []
     for index, (item, prediction) in enumerate(zip(rows, predictions)):
