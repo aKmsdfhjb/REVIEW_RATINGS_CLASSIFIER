@@ -1,3 +1,4 @@
+# fmt: off
 """Load the repository's saved review-classification pipelines."""
 import json,sys
 from pathlib import Path
@@ -24,3 +25,5 @@ def main():
 if __name__=="__main__":
     try: main()
     except Exception as exc: print(json.dumps({"error":str(exc)}))
+
+# fmt: on
