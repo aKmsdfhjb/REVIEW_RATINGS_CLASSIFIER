@@ -1,3 +1,4 @@
+# fmt: off
 """Execute the existing review-classifier notebooks if saved pipelines are absent."""
 from pathlib import Path
 import subprocess, sys
@@ -30,3 +31,5 @@ missing = [path.name for path in required if not path.is_file() or path.stat().s
 if missing:
     raise SystemExit("Notebook execution did not create: " + ", ".join(missing))
 print("Both review-classification models were trained and saved.")
+
+# fmt: on
