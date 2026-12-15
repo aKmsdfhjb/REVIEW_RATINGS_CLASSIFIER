@@ -1,0 +1,10 @@
+const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),{spawn}=require("node:child_process");
+const ROOT=path.resolve(__dirname,".."),PUBLIC=path.join(__dirname,"public"),PORT=Number(process.env.PORT||3000),PYTHON=process.env.PYTHON||"python3";
+function send(res,s,d,t="application/json; charset=utf-8"){res.writeHead(s,{"Content-Type":t,"X-Content-Type-Options":"nosniff"});res.end(t.startsWith("application/json")?JSON.stringify(d):d)}
+function read(req){return new Promise((ok,no)=>{let x="";req.on("data",c=>{x+=c;if(x.length>12e6){no(Error("Request too large"));req.destroy()}});req.on("end",()=>{try{ok(JSON.parse(x||"{}"))}catch{no(Error("Invalid JSON"))}});req.on("error",no)})}
+function infer(data){return new Promise((ok,no)=>{const p=spawn(PYTHON,[path.join(__dirname,"inference.py")],{cwd:ROOT});let out="",err="";p.stdout.on("data",d=>out+=d);p.stderr.on("data",d=>err+=d);p.on("error",no);p.on("close",c=>{if(c!==0)return no(Error(err||"Model process failed"));try{const d=JSON.parse(out);d.error?no(Error(d.error)):ok(d)}catch{no(Error("Invalid model response"))}});p.stdin.end(JSON.stringify(data))})}
+const mime={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8"};
+http.createServer(async(req,res)=>{const u=new URL(req.url,"http://localhost");if(req.method==="GET"&&u.pathname==="/api/health"){return send(res,200,{ensemble:fs.existsSync(path.join(ROOT,"Model/sentiment_analysis_model.pkl")),svm:fs.existsSync(path.join(ROOT,"Model/svm_sentiment_svm_model.pkl"))})}
+if(req.method==="POST"&&u.pathname==="/api/predict"){try{return send(res,200,await infer(await read(req)))}catch(e){return send(res,503,{error:e.message})}}
+if(req.method==="GET"){const f=path.resolve(PUBLIC,"."+ (u.pathname==="/"?"/index.html":decodeURIComponent(u.pathname)));if(!f.startsWith(PUBLIC+path.sep))return send(res,403,{error:"Forbidden"});return fs.readFile(f,(e,b)=>e?send(res,404,{error:"Not found"}):send(res,200,b,mime[path.extname(f)]||"application/octet-stream"))}
+send(res,404,{error:"Not found"})}).listen(PORT,()=>console.log("Review classifier: http://localhost:"+PORT));
