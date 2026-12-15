@@ -1,3 +1,8 @@
+"""Execute the existing review-classifier notebooks if saved pipelines are absent."""
+import subprocess
+import sys
+from pathlib import Path
+
 # fmt: off
 """Execute the existing review-classifier notebooks if saved pipelines are absent."""
 from pathlib import Path
