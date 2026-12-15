@@ -1,4 +1,4 @@
-const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),{spawn}=require("node:child_process");
+const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),{spawn,spawnSync}=require("node:child_process");
 const ROOT=path.resolve(__dirname,".."),PUBLIC=path.join(__dirname,"public"),PORT=Number(process.env.PORT||3000),PYTHON=process.env.PYTHON||"python3";
 function send(res,s,d,t="application/json; charset=utf-8"){res.writeHead(s,{"Content-Type":t,"X-Content-Type-Options":"nosniff"});res.end(t.startsWith("application/json")?JSON.stringify(d):d)}
 function read(req){return new Promise((ok,no)=>{let x="";req.on("data",c=>{x+=c;if(x.length>12e6){no(Error("Request too large"));req.destroy()}});req.on("end",()=>{try{ok(JSON.parse(x||"{}"))}catch{no(Error("Invalid JSON"))}});req.on("error",no)})}
