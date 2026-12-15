@@ -81,3 +81,7 @@ MIT — see LICENSE.
 - [Architecture and deployment](docs/wiki/Architecture.md)
 
 The repository keeps a version-controlled wiki source under `docs/wiki/`.
+
+## Lightweight Node.js dashboard
+
+Run `node dashboard/server.js` after installing the Python dependencies. The dashboard uses the saved ensemble/SVM pipelines and supports CSV batch input/output. See [dashboard setup](dashboard/README.md). If models are missing, the existing notebooks are run only when the original `data.csv` is present.
