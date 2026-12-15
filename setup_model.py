@@ -46,9 +46,7 @@ def main():
         if not path.is_file() or path.stat().st_size <= 100
     ]
     if missing:
-        raise SystemExit(
-            "Notebook execution did not create: " + ", ".join(missing)
-        )
+        raise SystemExit("Notebook execution did not create: " + ", ".join(missing))
     print("Both review-classification models were trained and saved.")
 
 
